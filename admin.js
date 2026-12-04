@@ -122,7 +122,7 @@ function castroWalkinRefreshTimes(){
  const localTime=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
  const taken=new Set(appointments.filter(a=>a.status==='confirmed'&&a.appointment_date===date).map(a=>String(a.appointment_time).slice(0,5)));
  walkinTime.replaceChildren();
- for(const t of allTimes){const option=new Option(t,t);option.disabled=taken.has(t)||(date===now&&t<=localTime);walkinTime.add(option)}
+ for(const t of allTimes){const option=new Option(t,t);option.disabled=taken.has(t);walkinTime.add(option)}
  const first=[...walkinTime.options].find(o=>!o.disabled);walkinTime.value=first?first.value:'';
  if(!first)walkinMsg.textContent='Não há horários disponíveis nesta data.';
 }
@@ -157,7 +157,7 @@ walkinForm.onsubmit=async event=>{
  const localTime=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
  const maxDate=new Date(today+'T12:00:00');maxDate.setDate(maxDate.getDate()+90);
  const maxStr=maxDate.getFullYear()+'-'+String(maxDate.getMonth()+1).padStart(2,'0')+'-'+String(maxDate.getDate()).padStart(2,'0');
- if(name.length<2||phone.length<10||phone.length>13||!service||!time||date<today||date>maxStr||(date===today&&time<=localTime)||(service.dataset.plan==='true'&&new Date(date+'T12:00:00').getDay()%6===0)){
+ if(name.length<2||phone.length<10||phone.length>13||!service||!time||date<today||date>maxStr||(service.dataset.plan==='true'&&new Date(date+'T12:00:00').getDay()%6===0)){
   walkinMsg.textContent='Confira nome, telefone, serviço, data e horário disponível.';button.disabled=false;return;
  }
  const {error}=await db.from('appointments').insert({customer_name:name,customer_phone:phone,service_name:service.text,appointment_date:date,appointment_time:time,status:'confirmed',notes:'Agendamento presencial pelo barbeiro'});
